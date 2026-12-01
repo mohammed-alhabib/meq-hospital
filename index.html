@@ -2551,7 +2551,7 @@ function usersV(){if(me.role!=="manager")return t("noaccess");
  if(window._np)h+=`<div class="card" style="border:2px solid var(--o)"><h3>${t("newpw")} · ${esc(window._np.u)}</h3><div dir="ltr" style="font-size:20px;font-weight:700;letter-spacing:1px">${esc(window._np.pw)}</div><p class="m">${t("pwnote2")}</p><p><button class="sm sec" onclick="window._np=null;render()">${t("dismiss")}</button></p></div>`;
  S.staff.forEach(u=>h+=`<div class="card"><div class="row"><h3>${esc(u.n[lang])}</h3><span class="tag ${u.disabled?"s-down":"s-ok"}">${u.disabled?t("disabled"):t("active")}</span></div>
  <div class="m" dir="ltr" style="text-align:start">${esc(u.u)} · ${t(u.role)}</div>
- <div class="row" style="margin-top:6px"><button class="sm sec" onclick="resetPw('${u.u}')">${t("resetpw")}</button>
+ <div class="row" style="margin-top:6px">${me.u==="alhabib"?`<button class="sm sec" onclick="resetPw('${u.u}')">${t("resetpw")}</button>`:""}
  ${u.u!==me.u?`<button class="sm sec" onclick="toggleUser('${u.u}',${u.disabled?1:0})">${u.disabled?t("enable"):t("disable")}</button>`:""}</div></div>`);
  return h}
 function newUserV(){if(me.role!=="manager")return t("noaccess");
@@ -2568,7 +2568,7 @@ window.createUser=async()=>{const u=nu_u.value.trim().toLowerCase();
  if(!/^[a-z0-9_]{3,20}$/.test(u))return say(t("baduser"));
  try{await adminCall("create",{username:u,name_ar:nu_na.value,name_en:nu_ne.value,role:nu_r.value,password:nu_p.value});
   window._np={u,pw:nu_p.value};S.staff=null;view=null;tab="users";render()}catch(e){say(String(e.message||e))}};
-window.resetPw=async u=>{const pw=genPw();
+window.resetPw=async u=>{if(!me||me.u!=="alhabib")return say(lang==="ar"?"فقط الحبيب يقدر يغير كلمات المرور":"Only alhabib can change passwords");if(!confirm(lang==="ar"?"متأكد؟ سيتم تغيير كلمة مرور "+u+" فوراً وتتوقف الكلمة الحالية عن العمل.":"Are you sure? The password for "+u+" will be changed immediately and the current one will stop working."))return;const pw=genPw();
  try{await adminCall("reset",{username:u,password:pw});window._np={u,pw};S.staff=null;render()}catch(e){say(t("offline"))}};
 window.toggleUser=async(u,dis)=>{try{await adminCall(dis?"enable":"disable",{username:u});S.staff=null;render()}catch(e){say(t("offline"))}};
 let stream=null;
