@@ -2544,7 +2544,7 @@ async function adminCall(action,p){const{data,error}=await sb.functions.invoke("
 let staffLoading=false;
 async function fetchStaff(){if(staffLoading)return;staffLoading=true;
  try{const d=await adminCall("list",{});S.staff=d.users.map(x=>({u:x.username,role:x.role,n:{ar:x.name_ar,en:x.name_en},disabled:x.disabled}));
-  await fetchAll();render()}catch(e){say(t("offline"))}staffLoading=false}
+  render()}catch(e){say(t("offline"))}staffLoading=false}
 function usersV(){if(me.role!=="manager")return t("noaccess");
  if(!S.staff){fetchStaff();return`<h2>${t("users")}</h2><div class="card">…</div>`}
  let h=`<div class="row"><h2>${t("users")}</h2><button class="sm" onclick="open_('newuser:')">+ ${t("adduser")}</button></div>`;
