@@ -2428,21 +2428,25 @@ const sb=supabase.createClient(SB_URL,SB_ANON);
 const VAPID="BH8JZJBElCuKjYeAXQtUUtgQHQ57iVJ4i_SiL44X0KPyicV3yumpWZI-nW0nxL8CCEakpreyZA5OqlvbB_oiqvA";
 function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 function pushBtn(){const on=localStorage.getItem("ec_push")==="1"&&window.Notification&&Notification.permission==="granted";return `<button onclick="enablePush()" title="${lang==="ar"?"الإشعارات":"Notifications"}">🔔${on?" ✓":""}</button>`}
-window.enablePush=async()=>{const ar=lang==="ar";
+window.enablePush=async()=>{const ar=lang==="ar";let step="1-support";
+ const ping=async u=>{try{await fetch(u,{mode:"no-cors",cache:"no-store"});return"ok"}catch(x){return"FAIL"}};
  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){alert(ar?"الجهاز أو المتصفح لا يدعم الإشعارات. على الآيفون: أضف التطبيق للشاشة الرئيسية وافتحه منها.":"Not supported here. On iPhone: add the app to the Home Screen and open it from there.");return}
- try{const perm=await Notification.requestPermission();
+ try{step="2-permission";const perm=await Notification.requestPermission();
   if(perm!=="granted"){alert(ar?"لم يتم السماح بالإشعارات.":"Notifications were not allowed.");return}
-  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  step="3-service-worker";const reg=await navigator.serviceWorker.ready;
+  step="4-push-subscribe";let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
   const j=sub.toJSON();
-  let{data:{session}}=await sb.auth.getSession();
+  step="5-session";let{data:{session}}=await sb.auth.getSession();
   if(!session){try{const rr=await sb.auth.refreshSession();session=rr.data&&rr.data.session}catch(e){}}
   if(!session){if(confirm(ar?"الجلسة منتهية على هذا الجهاز. اضغط موافق لتسجيل الخروج، ثم ادخل من جديد واضغط الجرس.":"Your session expired on this device. Tap OK to sign out, then sign in again and tap the bell."))logout();return}
+  step="6-save";
   const sbu=supabase.createClient(SB_URL,SB_ANON,{global:{headers:{Authorization:"Bearer "+session.access_token}},auth:{persistSession:false,autoRefreshToken:false}});
   const{error}=await sbu.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});
   if(error)throw error;
   localStorage.setItem("ec_push","1");render();alert(ar?"تم تفعيل الإشعارات":"Notifications enabled")
- }catch(e){alert((ar?"تعذر التفعيل: ":"Could not enable: ")+(e.message||e))}};
+ }catch(e){const sbp=await ping(SB_URL+"/auth/v1/health"),fcm=await ping("https://fcm.googleapis.com/");
+  alert((ar?"تعذر التفعيل":"Could not enable")+"\nstep: "+step+"\n"+(e&&e.name||"")+": "+(e&&e.message||e)+"\nsupabase: "+sbp+" | push-service: "+fcm)}};
 
 const DEMO=["nurse","nurse2","eng1","eng2"],DEMO_PW="123456";
 let lang=localStorage.getItem(LK)||"ar",S=null,me=null,tab="home",view=null,toast="";
