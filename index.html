@@ -2435,7 +2435,11 @@ window.enablePush=async()=>{const ar=lang==="ar";
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
   const j=sub.toJSON();
-  const{error}=await sb.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});
+  let{data:{session}}=await sb.auth.getSession();
+  if(!session){try{const rr=await sb.auth.refreshSession();session=rr.data&&rr.data.session}catch(e){}}
+  if(!session){if(confirm(ar?"الجلسة منتهية على هذا الجهاز. اضغط موافق لتسجيل الخروج، ثم ادخل من جديد واضغط الجرس.":"Your session expired on this device. Tap OK to sign out, then sign in again and tap the bell."))logout();return}
+  const sbu=supabase.createClient(SB_URL,SB_ANON,{global:{headers:{Authorization:"Bearer "+session.access_token}},auth:{persistSession:false,autoRefreshToken:false}});
+  const{error}=await sbu.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});
   if(error)throw error;
   localStorage.setItem("ec_push","1");render();alert(ar?"تم تفعيل الإشعارات":"Notifications enabled")
  }catch(e){alert((ar?"تعذر التفعيل: ":"Could not enable: ")+(e.message||e))}};
