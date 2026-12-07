@@ -39,6 +39,49 @@ video{width:100%;border-radius:12px;background:#000}
 .toast{position:fixed;top:60px;inset-inline:12px;background:#16262b;color:#fff;padding:10px;border-radius:10px;z-index:9;text-align:center}
 .bar{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.bar button{white-space:nowrap}
 @media print{header,nav,.noprint{display:none}}
+/* ===== BIOMED RESTYLE (preview) ===== */
+nav span .ni{width:24px;height:24px;display:block;margin:0 auto}
+:root{--p:#0a8f9c;--pd:#075e72;--p2:#1769aa;--bg:#eef6f8;--b:#d5e6ea;--sh:0 2px 10px rgba(7,94,114,.08),0 8px 24px rgba(7,94,114,.06);--ease:cubic-bezier(.2,.8,.2,1)}
+body{background:linear-gradient(180deg,#e6f3f6 0,var(--bg) 220px) fixed;font-size:15.5px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(120deg,var(--pd),var(--p) 60%,var(--p2));padding:12px 16px 16px;border-radius:0 0 22px 22px;box-shadow:0 6px 20px rgba(7,94,114,.25);overflow:hidden}
+header>*{position:relative;z-index:1}
+header h1{font-size:15px;letter-spacing:.2px}
+header img{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+header button{background:rgba(255,255,255,.18);border-radius:99px;backdrop-filter:blur(4px)}
+header .ecg{position:absolute;inset-inline:0;bottom:2px;width:100%;height:26px;z-index:0;opacity:.7;pointer-events:none}
+.ecg path{fill:none;stroke:#bff6ff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.4 .6;animation:ecg 3.2s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+main{padding-top:16px}
+button,.btn{border-radius:14px;padding:11px 16px;font-weight:600;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 3px 10px rgba(10,143,156,.28);transition:transform .15s var(--ease),box-shadow .2s,filter .2s}
+button:hover{filter:brightness(1.07)}
+button:active,.btn:active{transform:scale(.95);box-shadow:0 1px 4px rgba(10,143,156,.25)}
+button.sec{background:#e3f1f4;color:var(--pd);box-shadow:none}button.dan{background:linear-gradient(135deg,#e0584f,#c93a3a)}
+header button{box-shadow:none}
+.card{border-radius:20px;padding:16px;border:1px solid rgba(213,230,234,.8);box-shadow:var(--sh);margin-bottom:14px;transition:transform .2s var(--ease),box-shadow .2s}
+.card:active{transform:scale(.985)}
+.card[onclick]{cursor:pointer}.card[onclick]:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(7,94,114,.12),0 12px 28px rgba(7,94,114,.1)}
+h2{font-size:19px;color:var(--pd)}
+input,select,textarea{border-radius:14px;border:1.5px solid var(--b);padding:12px;background:#fbfeff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(10,143,156,.15)}
+nav{inset-inline:10px;bottom:10px;border:0;border-radius:22px;box-shadow:0 6px 24px rgba(7,94,114,.22);padding:4px;gap:2px}
+nav button{border-radius:18px;background:none;box-shadow:none;color:var(--m);transition:background .25s,color .25s,transform .15s}
+nav button span{transition:transform .25s var(--ease)}
+nav button.on{background:#dff3f6;color:var(--pd)}nav button.on span{transform:translateY(-2px) scale(1.15)}
+.tag{padding:3px 11px;font-weight:600}
+.s-ok,.s-completed,.s-closed{background:linear-gradient(135deg,#34b36a,#2e9e5b)}
+.s-down,.s-open,.s-high,.s-critical{background:linear-gradient(135deg,#e9625a,#d64545)}
+.s-down,.s-critical{animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 5px rgba(214,69,69,.18)}}
+.stat b{font-size:30px;background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid .card{text-align:center}
+.login{margin-top:24px}
+.login>p:first-child img{filter:drop-shadow(0 6px 14px rgba(7,94,114,.25))}
+.toast{border-radius:16px;background:var(--pd);animation:pop .3s var(--ease)}
+.pg>.card,.pg>*{animation:rise .38s var(--ease) both}
+.pg>*:nth-child(2){animation-delay:.04s}.pg>*:nth-child(3){animation-delay:.08s}.pg>*:nth-child(4){animation-delay:.12s}.pg>*:nth-child(5){animation-delay:.16s}.pg>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div>
 <script>//---------------------------------------------------------------------
@@ -2457,20 +2500,22 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 function qrsvg(code){const q=qrcode(0,"M");q.addData("MEQ:"+code);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 function say(m){toast=m;render();setTimeout(()=>{toast="";render()},1800)}
 function log(eq,ar,en){S.logs.push({eq,date:day(0),txt:{ar,en}})}
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',equip:'<path d="M3 12h4l2-6 3 12 3-9 2 3h4"/>',reports:'<path d="M12 3l10 18H2zM12 10v5M12 18v.01"/>',orders:'<path d="M14 6l4 4-9 9H5v-4zM13 7l4 4M16 3l5 5"/>',pm:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M22 20c0-3-2-5-4-5.5"/>'};
+const ico=k=>IC[k]?`<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`:"";
 const TABS={clinical:[["home","🏠","home"],["scan","📷","scan"],["equip","🩺","equip"],["reports","📋","mine"]],
 engineer:[["home","🏠","home"],["orders","🔧","myorders"],["equip","🩺","equip"],["scan","📷","scan"]],
 manager:[["home","🏠","home"],["reports","📋","reports"],["orders","🔧","orders"],["equip","🩺","equip"],["pm","📅","pm"],["users","👥","users"]]};
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("app");
  const a=document.getElementById("app");
- let h=`<header><img src="${LOGO}" alt="" style="width:32px;height:32px;border-radius:50%;background:#fff;object-fit:contain;flex:none"><h1>${me?esc(uname(me.u))+" · "+t(me.role):t("app")}</h1><button onclick="setLang()">${t("lang")}</button>${me?`<button onclick="logout()">${t("logout")}</button><span class="si" style="font-size:11px;opacity:.75;margin-inline-start:6px">${syncTxt()}</span>`:""}</header>`;
- if(!me)h+=loginV();else{h+=`<main>${body()}</main><nav>${TABS[me.role].map(x=>`<button class="${tab===x[0]&&!view?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${t(x[2])}</button>`).join("")}</nav>`}
+ let h=`<header><img src="${LOGO}" alt="" style="width:32px;height:32px;border-radius:50%;background:#fff;object-fit:contain;flex:none"><h1>${me?esc(uname(me.u))+" · "+t(me.role):t("app")}</h1><button onclick="setLang()">${t("lang")}</button>${me?`<button onclick="logout()">${t("logout")}</button><span class="si" style="font-size:11px;opacity:.75;margin-inline-start:6px">${syncTxt()}</span>`:""}<svg class="ecg" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 14 H150 l8-4 8 4 H250 l7-11 9 22 8-17 5 6 H400 l8-4 8 4 H600"/></svg></header>`;
+ if(!me)h+=loginV();else{h+=`<main>${body()}</main><nav>${TABS[me.role].map(x=>`<button class="${tab===x[0]&&!view?"on":""}" onclick="go('${x[0]}')"><span>${ico(x[0])||x[1]}</span>${t(x[2])}</button>`).join("")}</nav>`}
  if(toast)h+=`<div class="toast">${esc(toast)}</div>`;
- const keep=document.activeElement;a.innerHTML=h;}
+ const keep=document.activeElement;a.innerHTML=h;if(window.__a!==0){const m=a.querySelector('main,.login');if(m)m.classList.add('pg');window.__a=0}}
 window.setLang=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem(LK,lang);render()}
 window.logout=async()=>{try{await sb.auth.signOut()}catch(e){}me=null;S=null;localStorage.removeItem(KEY);localStorage.removeItem(OB);baseline=null;view=null;tab="home";render()}
-window.go=x=>{tab=x;view=null;render()}
-window.open_=(v)=>{view=v;render();scrollTo(0,0)}
+window.go=x=>{window.__a=1;tab=x;view=null;render()}
+window.open_=(v)=>{window.__a=1;view=v;render();scrollTo(0,0)}
 function loginV(){return`<div class="login card"><p style="text-align:center;margin:2px 0 0"><img src="${LOGO}" alt="" style="width:120px;height:120px;object-fit:contain"></p><h2 style="text-align:center">${t("app")}</h2><p class="m">${t("hosp")}</p>
 <label>${t("user")}</label><input id="lu" autocapitalize="none" autocomplete="username"><label>${t("pass")}</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
 <p><button style="width:100%" onclick="doLogin()">${t("enter")}</button></p>
