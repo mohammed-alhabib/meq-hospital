@@ -14,3 +14,19 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(() => caches.match(r).then(m => m || caches.match('./'))));
 });
+
+// Push notifications (generic text only, no patient data)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'EquipCare', {
+    body: d.body || '', tag: d.tag, icon: 'icon-192.png', badge: 'favicon-64.png', data: { url: d.url || './' }, lang: 'ar', dir: 'rtl'
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return clients.openWindow(url);
+  }));
+});

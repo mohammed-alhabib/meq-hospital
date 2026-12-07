@@ -2425,6 +2425,21 @@ reset:"Reset demo data",users:"Users",adduser:"Add user",resetpw:"New password",
 const LK="meq_lang",KEY="meq_cache_v2",OB="meq_outbox_v1";
 const SB_URL="https://mgwivvhlifilvguvmbap.supabase.co",SB_ANON="sb_publishable_JG8m1OMc5vU5tVtLnw1xGQ_b9viF_VC";
 const sb=supabase.createClient(SB_URL,SB_ANON);
+const VAPID="BH8JZJBElCuKjYeAXQtUUtgQHQ57iVJ4i_SiL44X0KPyicV3yumpWZI-nW0nxL8CCEakpreyZA5OqlvbB_oiqvA";
+function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+function pushBtn(){const on=localStorage.getItem("ec_push")==="1"&&window.Notification&&Notification.permission==="granted";return `<button onclick="enablePush()" title="${lang==="ar"?"الإشعارات":"Notifications"}">🔔${on?" ✓":""}</button>`}
+window.enablePush=async()=>{const ar=lang==="ar";
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){alert(ar?"الجهاز أو المتصفح لا يدعم الإشعارات. على الآيفون: أضف التطبيق للشاشة الرئيسية وافتحه منها.":"Not supported here. On iPhone: add the app to the Home Screen and open it from there.");return}
+ try{const perm=await Notification.requestPermission();
+  if(perm!=="granted"){alert(ar?"لم يتم السماح بالإشعارات.":"Notifications were not allowed.");return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const j=sub.toJSON();
+  const{error}=await sb.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});
+  if(error)throw error;
+  localStorage.setItem("ec_push","1");render();alert(ar?"تم تفعيل الإشعارات":"Notifications enabled")
+ }catch(e){alert((ar?"تعذر التفعيل: ":"Could not enable: ")+(e.message||e))}};
+
 const DEMO=["nurse","nurse2","eng1","eng2"],DEMO_PW="123456";
 let lang=localStorage.getItem(LK)||"ar",S=null,me=null,tab="home",view=null,toast="";
 let baseline=null,online=navigator.onLine,syncing=false,refetchTimer=null,rtChannel=null;
@@ -2515,12 +2530,12 @@ manager:[["home","🏠","home"],["reports","📋","reports"],["orders","🔧","o
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("app");
  const a=document.getElementById("app");
- let h=`<header><img src="${LOGO}" alt="" style="width:32px;height:32px;border-radius:50%;background:#fff;object-fit:contain;flex:none"><h1>${me?esc(uname(me.u))+" · "+t(me.role):t("app")}</h1><button onclick="setLang()">${t("lang")}</button>${me?`<button onclick="logout()">${t("logout")}</button><span class="si" style="font-size:11px;opacity:.75;margin-inline-start:6px">${syncTxt()}</span>`:""}<svg class="ecg" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 14 H150 l8-4 8 4 H250 l7-11 9 22 8-17 5 6 H400 l8-4 8 4 H600"/></svg></header>`;
+ let h=`<header><img src="${LOGO}" alt="" style="width:32px;height:32px;border-radius:50%;background:#fff;object-fit:contain;flex:none"><h1>${me?esc(uname(me.u))+" · "+t(me.role):t("app")}</h1><button onclick="setLang()">${t("lang")}</button>${me?pushBtn():""}${me?`<button onclick="logout()">${t("logout")}</button><span class="si" style="font-size:11px;opacity:.75;margin-inline-start:6px">${syncTxt()}</span>`:""}<svg class="ecg" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 14 H150 l8-4 8 4 H250 l7-11 9 22 8-17 5 6 H400 l8-4 8 4 H600"/></svg></header>`;
  if(!me)h+=loginV();else{h+=`<main>${body()}</main><nav>${TABS[me.role].map(x=>`<button class="${tab===x[0]&&!view?"on":""}" onclick="go('${x[0]}')"><span>${ico(x[0])||x[1]}</span>${t(x[2])}</button>`).join("")}</nav>`}
  if(toast)h+=`<div class="toast">${esc(toast)}</div>`;
  const keep=document.activeElement;a.innerHTML=h;if(window.__a!==0){const m=a.querySelector('main,.login');if(m)m.classList.add('pg');window.__a=0}}
 window.setLang=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem(LK,lang);render()}
-window.logout=async()=>{try{await sb.auth.signOut()}catch(e){}me=null;S=null;localStorage.removeItem(KEY);localStorage.removeItem(OB);baseline=null;view=null;tab="home";render()}
+window.logout=async()=>{try{const rg=await navigator.serviceWorker.ready;const ps=await rg.pushManager.getSubscription();if(ps)await sb.from("push_subscriptions").delete().eq("endpoint",ps.endpoint)}catch(e){}localStorage.removeItem("ec_push");try{await sb.auth.signOut()}catch(e){}me=null;S=null;localStorage.removeItem(KEY);localStorage.removeItem(OB);baseline=null;view=null;tab="home";render()}
 window.go=x=>{window.__a=1;tab=x;view=null;render()}
 window.open_=(v)=>{window.__a=1;view=v;render();scrollTo(0,0)}
 function loginV(){return`<div class="login card"><p style="text-align:center;margin:2px 0 0"><img src="${LOGO}" alt="" style="width:120px;height:120px;object-fit:contain"></p><h2 style="text-align:center">${t("app")}</h2><p class="m">${t("hosp")}</p>
